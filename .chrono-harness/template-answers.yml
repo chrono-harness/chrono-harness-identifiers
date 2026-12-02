@@ -1,9 +1,31 @@
-_commit: v0.1.57
+_commit: v0.1.62
 _src_path: gh:chrono-harness/chrono-harness-copier
+check_landed_dependencies: false
+dependabot_auto_merge: true
+dependabot_updates:
+-   directory: /
+    groups:
+        github-actions:
+            patterns:
+            - '*'
+    package-ecosystem: github-actions
+    schedule:
+        interval: daily
+-   directories:
+    - /crates/identifiers
+    - /crates/identifiers-tests
+    groups:
+        cargo:
+            patterns:
+            - '*'
+    package-ecosystem: cargo
+    schedule:
+        interval: daily
 dev_branch: dev
 features:
 - cache
 - ci
+- diagnostics
 - distribution
 - harness
 - host-bootstrap
@@ -28,14 +50,9 @@ local_check_retention: false
 manage_roadmap: false
 native_check_keep_seconds: 0
 project_guide: ''
-publisher_workflow: Release
 release_plan: {}
 repository: chrono-harness/chrono-harness-identifiers
 required_check: check
 strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions: {}
-dependabot_auto_merge: true
-dependabot_updates:
-- {"package-ecosystem": "github-actions", "directory": "/", "schedule": {"interval": "daily"}, "groups": {"github-actions": {"patterns": ["*"]}}}
-- {"package-ecosystem": "cargo", "schedule": {"interval": "daily"}, "groups": {"cargo": {"patterns": ["*"]}}, "directories": ["/crates/identifiers", "/crates/identifiers-tests"]}
