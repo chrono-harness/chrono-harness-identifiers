@@ -1,5 +1,65 @@
 //! 实际身份实现的边界证明。
 #![allow(unexpected_cfgs)]
+#[path = "../../../.chrono-harness/check_plan.rs"]
+mod check_plan;
+
+#[cfg(not(verus_keep_ghost))]
+#[test]
+fn check_selects_managed_linked_and_temporary_directories() {
+    use check_plan::{Scratch::*, scratch};
+    assert_eq!(scratch(true, true, true, true, true), Managed);
+    assert_eq!(scratch(false, false, true, true, false), Supervise);
+    assert_eq!(scratch(false, true, true, true, false), Temporary);
+    assert_eq!(scratch(false, false, true, false, false), Temporary);
+    assert_eq!(scratch(false, true, false, false, true), Linked);
+    assert_eq!(scratch(false, false, false, true, false), Temporary);
+}
+
+#[cfg(not(verus_keep_ghost))]
+#[test]
+fn report_projection_preserves_json_types_and_last_document() {
+    use check_plan::read_fields;
+    let fields = concat!(
+        "\"0.2026.04.24.f8e1704\"\n",
+        "\"f8e17045c4ac17a02e566b8997070f2eecc255be\"\n",
+        "true\ntrue\nfalse\nfalse\n0\n2\n",
+    );
+    assert_eq!(read_fields(fields.as_bytes()), Some([true; 8]));
+    assert_eq!(read_fields(b""), None);
+    let rejected = fields
+        .replace("true", "\"true\"")
+        .replace("0\n2\n", "0\n0\n");
+    let combined = format!("{fields}{rejected}");
+    assert_eq!(
+        read_fields(combined.as_bytes()),
+        Some([true, true, false, false, true, true, true, false])
+    );
+}
+
+#[cfg(not(verus_keep_ghost))]
+#[test]
+fn proof_needs_every_report_field_and_both_outputs() {
+    use check_plan::accepted;
+    assert!(accepted([true; 8], true, true));
+    for index in 0..8 {
+        let mut flags = [true; 8];
+        flags[index] = false;
+        assert!(!accepted(flags, true, true));
+    }
+    assert!(!accepted([true; 8], false, true));
+    assert!(!accepted([true; 8], true, false));
+}
+
+#[cfg(not(verus_keep_ghost))]
+#[test]
+fn both_proof_roots_follow_the_build_and_tests() {
+    use check_plan::Step::*;
+    assert_eq!(
+        check_plan::steps(),
+        [Format, FormatTests, Build, Test, Prove, ProveTests]
+    );
+}
+
 #[cfg(verus_keep_ghost)]
 #[path = "../../identifiers/src/lib.rs"]
 mod policy;

@@ -15,3 +15,5 @@
 ## 本仓验证
 
 现役实现、原生测试和 Verus 证明在 [runner](https://github.com/chrono-harness/chrono-harness-runner) 维护。本仓保留的源码和测试位于 `crates/identifiers` 和 `crates/identifiers-tests`。在本仓运行 `mise exec -- ./check.sh` 构建、测试并验证当前检出。
+
+原命令 `check.sh` 在临时目录用已登记的 Rust 工具链编译并启动 `.chrono-harness/check.rs`，保留参数和退出状态。该驱动负责工作树选择、临时文件、Cargo 和 Verus 调用。决策来自 `.chrono-harness/check_plan.rs`，由现有测试证明根 `crates/identifiers-tests/tests/verified_identifiers.rs` 直接载入。该根同时运行目录分支、执行次序和证明结果边界的 Rust 测试。修改任一输入均运行本仓原检查命令，成本未知。
