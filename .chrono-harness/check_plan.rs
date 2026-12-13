@@ -81,8 +81,8 @@ pub fn read_fields(output: &[u8]) -> Option<[bool; 8]> {
     let positive =
         verified.starts_with(['"', '[', '{']) || verified.parse::<f64>().is_ok_and(|n| n > 0.0);
     Some([
-        version == r#""0.2026.04.24.f8e1704""#,
-        commit == r#""f8e17045c4ac17a02e566b8997070f2eecc255be""#,
+        version == r#""0.2026.12.06.d8ac11a""#,
+        commit == r#""d8ac11accc6e2977d3f2b528d81cca437b47f18f""#,
         success == "true",
         entire == "true",
         error == "false",
