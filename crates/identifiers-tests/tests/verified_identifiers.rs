@@ -20,8 +20,8 @@ fn check_selects_managed_linked_and_temporary_directories() {
 fn report_projection_preserves_json_types_and_last_document() {
     use check_plan::read_fields;
     let fields = concat!(
-        "\"0.2026.04.24.f8e1704\"\n",
-        "\"f8e17045c4ac17a02e566b8997070f2eecc255be\"\n",
+        "\"0.2026.12.06.d8ac11a\"\n",
+        "\"d8ac11accc6e2977d3f2b528d81cca437b47f18f\"\n",
         "true\ntrue\nfalse\nfalse\n0\n2\n",
     );
     assert_eq!(read_fields(fields.as_bytes()), Some([true; 8]));
@@ -446,28 +446,39 @@ fn git_inventory_fields_keep_all_empty_fields_and_only_split_ascii_space() {
     expect_inventory_records(&policy::git_inventory_fields("a\tb\r\n"), &["a\tb\r\n"]);
 }
 
+proof fn multibyte_inventory_bytes()
+    ensures
+        "é".spec_bytes() =~= seq![195u8, 169],
+        "é\0é\0".spec_bytes() =~= seq![195u8, 169, 0, 195, 169, 0],
+        "é\té\t".spec_bytes() =~= seq![195u8, 169, 9, 195, 169, 9],
+        "é\t".spec_bytes() =~= seq![195u8, 169, 9],
+        "é é".spec_bytes() =~= seq![195u8, 169, 32, 195, 169],
+{
+    reveal_strlit("é"); reveal_strlit("é\0é\0");
+    reveal_strlit("é\té\t"); reveal_strlit("é\t"); reveal_strlit("é é");
+    assert("é"@ =~= seq!['é']);
+    assert("é\0é\0"@ =~= seq!['é', '\0', 'é', '\0']);
+    assert("é\té\t"@ =~= seq!['é', '\t', 'é', '\t']);
+    assert("é\t"@ =~= seq!['é', '\t']);
+    assert("é é"@ =~= seq!['é', ' ', 'é']);
+    assert('é' as u32 == 233 && '\0' as u32 == 0 && '\t' as u32 == 9 && ' ' as u32 == 32);
+    assert(vstd::utf8::encode_scalar(233) == seq![195u8, 169]) by (compute);
+    assert(vstd::utf8::encode_scalar(0) == seq![0u8]) by (compute);
+    assert(vstd::utf8::encode_scalar(9) == seq![9u8]) by (compute);
+    assert(vstd::utf8::encode_scalar(32) == seq![32u8]) by (compute);
+    reveal_with_fuel(vstd::utf8::encode_utf8, 5);
+    assert("é".spec_bytes() =~= seq![195u8, 169]);
+    assert("é\0é\0".spec_bytes() =~= seq![195u8, 169, 0, 195, 169, 0]);
+    assert("é\té\t".spec_bytes() =~= seq![195u8, 169, 9, 195, 169, 9]);
+    assert("é\t".spec_bytes() =~= seq![195u8, 169, 9]);
+    assert("é é".spec_bytes() =~= seq![195u8, 169, 32, 195, 169]);
+}
+
 #[cfg_attr(not(verus_keep_ghost), test)]
 fn git_inventory_splitting_keeps_complete_multibyte_utf8() {
     let raw = "é\0é\0";
     proof {
-        reveal_strlit("é"); reveal_strlit("é\0é\0");
-        reveal_strlit("é\té\t"); reveal_strlit("é\t"); reveal_strlit("é é");
-        assert("é"@ =~= seq!['é']);
-        assert("é\0é\0"@ =~= seq!['é', '\0', 'é', '\0']);
-        assert("é\té\t"@ =~= seq!['é', '\t', 'é', '\t']);
-        assert("é\t"@ =~= seq!['é', '\t']);
-        assert("é é"@ =~= seq!['é', ' ', 'é']);
-        assert('é' as u32 == 233 && '\0' as u32 == 0 && '\t' as u32 == 9 && ' ' as u32 == 32);
-        assert(vstd::utf8::encode_scalar(233) == seq![195u8, 169]) by (compute);
-        assert(vstd::utf8::encode_scalar(0) == seq![0u8]) by (compute);
-        assert(vstd::utf8::encode_scalar(9) == seq![9u8]) by (compute);
-        assert(vstd::utf8::encode_scalar(32) == seq![32u8]) by (compute);
-        reveal_with_fuel(vstd::utf8::encode_utf8, 5);
-        assert("é".spec_bytes() =~= seq![195u8, 169]);
-        assert(raw.spec_bytes() =~= seq![195u8, 169, 0, 195, 169, 0]);
-        assert("é\té\t".spec_bytes() =~= seq![195u8, 169, 9, 195, 169, 9]);
-        assert("é\t".spec_bytes() =~= seq![195u8, 169, 9]);
-        assert("é é".spec_bytes() =~= seq![195u8, 169, 32, 195, 169]);
+        multibyte_inventory_bytes();
         policy::ascii_separator_end_is(raw.spec_bytes(), 0, 2);
         policy::ascii_separator_end_is(raw.spec_bytes().skip(3), 0, 2);
         policy::ascii_separator_end_is(raw.spec_bytes().skip(6), 0, 0);

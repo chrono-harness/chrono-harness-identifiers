@@ -632,6 +632,7 @@ pub open spec fn commit_parent_error(text: Option<&str>) -> Option<Seq<char>> {
     }
 }
 
+#[verifier::prophetic]
 pub open spec fn parent_decode_observed<'a, F>(decode: F, bytes: Seq<u8>, error: Option<Seq<char>>) -> bool
     where F: Fn(&'a [u8]) -> Option<&'a str>,
 {
@@ -639,6 +640,7 @@ pub open spec fn parent_decode_observed<'a, F>(decode: F, bytes: Seq<u8>, error:
         && #[trigger] decode.ensures((row,), text) && commit_parent_error(text) == error
 }
 
+#[verifier::prophetic]
 pub open spec fn parent_decode_first_error<'a, F>(
     decode: F, rows: Seq<Seq<u8>>, i: int, message: Seq<char>,
 ) -> bool
