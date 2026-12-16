@@ -7,7 +7,7 @@ autotests = false
 
 [dependencies]
 chrono-identifiers = { path = "../identifiers" }
-verus_builtin_macros = "=0.0.0-2026-12-06-0432"
+verus_builtin_macros = "=0.0.0-2026-12-13-1030"
 
 [[test]]
 name = "verified_identifiers"
